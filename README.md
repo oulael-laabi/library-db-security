@@ -7,7 +7,7 @@ Système de gestion de bibliothèque sécurisé : PHP + MySQL 8, sur la VM du la
 
 | Membre | Rôle | Phases |
 |---|---|---|
-| Membre 1 — Oula EL-LAABI | Architecte BD + intégration (coordination) | P1, évaluation finale, rapport |
+| Membre 1 | Architecte BD + intégration (coordination) | P1, évaluation finale, rapport |
 | Membre 2 | Contrôle d'accès + durcissement | P2, P9 |
 | Membre 3 | Authentification + squelette PHP | P3 |
 | Membre 4 | Sécurité applicative + attaquant | P4, P5, threat model, P10 (attaque) |
