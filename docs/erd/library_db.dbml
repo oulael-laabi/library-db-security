@@ -1,0 +1,190 @@
+// =====================================================================
+// ERD — Library Management System (library_db)
+// Responsable : Membre 1 (Oula EL-LAABI)
+// Source : sql/01_create_db.sql — à coller dans https://dbdiagram.io
+// Sensibilité de chaque table : voir sa Note (et le tableau de classification P1)
+// =====================================================================
+
+Project library_db {
+  database_type: 'MySQL'
+  Note: 'Base du système de gestion de bibliothèque — projet Database Security'
+}
+
+// ---------------------------------------------------------------- énumérations
+Enum user_role {
+  admin
+  librarian
+  accountant
+  auditor
+  member
+}
+
+Enum staff_position {
+  "Administrateur"
+  "Bibliothécaire"
+  "Comptable"
+  "Auditeur"
+}
+
+Enum membership_status {
+  active
+  suspended
+  expired
+}
+
+Enum copy_status {
+  available
+  on_loan
+  lost
+  withdrawn
+}
+
+Enum reservation_status {
+  pending
+  fulfilled
+  cancelled
+  expired
+}
+
+Enum fine_reason {
+  late
+  lost
+  damaged
+}
+
+Enum fine_status {
+  unpaid
+  paid
+  waived
+}
+
+Enum payment_method {
+  cash
+  card
+}
+
+// ---------------------------------------------------------------- comptes et personnes
+Table users {
+  user_id int [pk, increment]
+  username varchar(50) [not null, unique]
+  password_hash varchar(255) [not null, note: 'bcrypt $2y$12$ — jamais en clair (CHECK longueur >= 60)']
+  role user_role [not null]
+  is_active boolean [not null, default: true, note: 'on désactive, on ne supprime pas']
+  failed_attempts tinyint [not null, default: 0, note: 'verrouillage après N échecs (P3)']
+  locked_until datetime
+  last_login datetime
+  created_at datetime [not null, default: `CURRENT_TIMESTAMP`]
+  Note: 'CRITIQUE — comptes de connexion. Séparée de members/staff pour le moindre privilège.'
+}
+
+Table staff {
+  staff_id int [pk, increment]
+  user_id int [unique, note: 'un compte = une personne']
+  full_name varchar(100) [not null]
+  email varchar(100) [not null, unique]
+  phone varchar(20) [note: '🔒 chiffré en P6']
+  position staff_position [not null]
+  salary decimal(10,2) [not null, note: '🔒 chiffré en P6 — CHECK >= 0']
+  hire_date date [not null]
+  Note: 'CONFIDENTIELLE — personnel (salaire, coordonnées)'
+}
+
+Table members {
+  member_id int [pk, increment]
+  user_id int [unique, note: 'NULL = adhérent sans compte en ligne']
+  full_name varchar(100) [not null]
+  cin varchar(20) [not null, unique, note: '🔒 chiffré en P6']
+  email varchar(100) [not null, unique]
+  phone varchar(20) [note: '🔒 chiffré en P6']
+  address varchar(255) [note: '🔒 chiffré en P6']
+  date_of_birth date [note: '🔒 chiffré en P6']
+  membership_date date [not null]
+  membership_status membership_status [not null, default: 'active']
+  Note: 'CONFIDENTIELLE — données personnelles (loi 09-08)'
+}
+
+// ---------------------------------------------------------------- catalogue
+Table books {
+  book_id int [pk, increment]
+  isbn varchar(17) [not null, unique]
+  title varchar(255) [not null, note: 'indexé — cible de la recherche (P4/P5)']
+  author varchar(150) [not null]
+  publisher varchar(100)
+  publication_year smallint [note: 'CHECK 1000..2100']
+  category varchar(50) [not null]
+  Note: 'PUBLIQUE — l’œuvre (un titre)'
+}
+
+Table copies {
+  copy_id int [pk, increment]
+  book_id int [not null]
+  barcode varchar(20) [not null, unique]
+  status copy_status [not null, default: 'available']
+  location varchar(50)
+  acquisition_date date
+  Note: 'INTERNE — l’exemplaire physique. Un emprunt porte sur un exemplaire précis.'
+}
+
+// ---------------------------------------------------------------- opérations
+Table loans {
+  loan_id int [pk, increment]
+  member_id int [not null]
+  copy_id int [not null]
+  processed_by int [not null, note: 'bibliothécaire qui a enregistré l’emprunt']
+  loan_date date [not null]
+  due_date date [not null, note: 'CHECK due_date > loan_date']
+  return_date date [note: 'NULL = pas encore rendu']
+  active_copy_id int [unique, note: 'colonne calculée : 1 seul emprunt en cours par exemplaire']
+  Note: 'CONFIDENTIELLE — l’historique de lecture révèle la vie privée'
+}
+
+Table reservations {
+  reservation_id int [pk, increment]
+  member_id int [not null]
+  book_id int [not null]
+  reserved_at datetime [not null, default: `CURRENT_TIMESTAMP`]
+  status reservation_status [not null, default: 'pending']
+  Note: 'CONFIDENTIELLE — intérêts de lecture'
+}
+
+Table fines {
+  fine_id int [pk, increment]
+  loan_id int [not null]
+  amount decimal(8,2) [not null, note: 'CHECK > 0 (pas de faux crédit)']
+  reason fine_reason [not null]
+  status fine_status [not null, default: 'unpaid']
+  issued_date date [not null]
+  waived_by int [note: 'obligatoire si status = waived — clé pour l’incident P10']
+
+  Indexes {
+    (loan_id, reason) [unique]
+  }
+  Note: 'FINANCIÈRE — retard 2 DH/jour, perte 150 DH'
+}
+
+Table payments {
+  payment_id int [pk, increment]
+  fine_id int [not null]
+  amount decimal(8,2) [not null, note: 'CHECK > 0']
+  method payment_method [not null]
+  card_number varchar(19) [note: '🔒 en clair volontairement (état avant), chiffré en P6']
+  card_holder varchar(100)
+  paid_at datetime [not null, default: `CURRENT_TIMESTAMP`]
+  received_by int [not null]
+  Note: 'FINANCIÈRE — CHECK : carte ⇔ numéro renseigné'
+}
+
+// ---------------------------------------------------------------- relations
+// Toutes les clés étrangères sont en ON DELETE RESTRICT (intégrité)
+Ref: staff.user_id - users.user_id
+Ref: members.user_id - users.user_id
+Ref: copies.book_id > books.book_id
+Ref: loans.member_id > members.member_id
+Ref: loans.copy_id > copies.copy_id
+Ref: loans.processed_by > staff.staff_id
+Ref: reservations.member_id > members.member_id
+Ref: reservations.book_id > books.book_id
+Ref: fines.loan_id > loans.loan_id
+Ref: fines.waived_by > staff.staff_id
+Ref: payments.fine_id > fines.fine_id
+Ref: payments.received_by > staff.staff_id

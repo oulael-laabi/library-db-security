@@ -1,0 +1,29 @@
+# Secrets — jamais dans Git
+app/config/config.php
+keys/*
+!keys/.gitkeep
+*.key
+*.pem
+.env
+
+# Sauvegardes et logs générés
+backups/*
+!backups/.gitkeep
+logs/*
+!logs/.gitkeep
+*.sql.gz
+*.sql.enc
+
+# Divers
+.vscode/
+.idea/
+*.swp
+~$*
+Thumbs.db
+desktop.ini
+
+# Suivi personnel (non partagé)
+docs/AVANCEMENT.md
+
+# Énoncé du prof (déjà distribué)
+*.docx
