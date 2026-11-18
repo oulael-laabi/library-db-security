@@ -32,12 +32,53 @@ keys/       Clés de chiffrement (non commitées)
 logs/       Logs générés (non commités)
 ```
 
-## Installation (à compléter)
+## Installation
 
-1. Exécuter les scripts SQL dans l'ordre : `01_create_db.sql` → `06_detection_queries.sql`
-2. Copier `app/config/config.example.php` en `app/config/config.php` et renseigner les identifiants du compte applicatif
-3. Générer la clé de chiffrement dans `keys/` (voir section P6)
-4. Déployer `app/` sous Apache/PHP
+### Prérequis
+
+- VM du labo : Ubuntu 24.04 avec **MySQL 8.0.16 ou plus** (testé sur 8.0.46). Avant 8.0.16, MySQL ignore les contraintes `CHECK`.
+- Pour l'application : Apache + PHP avec l'extension MySQL :
+  ```bash
+  sudo apt install apache2 php libapache2-mod-php php-mysql
+  ```
+
+### 1. Récupérer le projet
+
+```bash
+git clone https://github.com/oulael-laabi/library-db-security.git
+cd library-db-security
+```
+
+Le dépôt est privé : il faut avoir accepté l'invitation GitHub. Au clone, le *Password* demandé est un **token** (https://github.com/settings/tokens, case `repo` cochée), pas le mot de passe GitHub.
+
+### 2. Créer la base et les données de test
+
+```bash
+sudo mysql < sql/01_create_db.sql
+sudo mysql -e "USE library_db; SHOW TABLES;"
+```
+
+Résultat attendu : 9 tables (22 users, 20 members, 30 books, 57 copies, 64 loans, 7 reservations, 17 fines, 9 payments). Le script supprime et recrée `library_db` : on peut le relancer à tout moment pour repartir d'un état propre.
+
+### 3. Appliquer les scripts de sécurité, dans l'ordre
+
+```bash
+for f in sql/0*.sql; do echo "== $f"; sudo mysql < "$f"; done
+sudo mysql < sql/99_privilege_tests.sql
+```
+
+`02` rôles et comptes (P2) → `03` vues de moindre privilège (P2) → `04` chiffrement (P6) → `05` audit (P7) → `06` requêtes de détection (P7/P10) → `99` tests de privilèges.
+
+### 4. Configurer et déployer l'application
+
+1. Copier `app/config/config.example.php` en `app/config/config.php` et renseigner les identifiants du compte applicatif (P2/P3). `config.php` n'est jamais commité.
+2. Générer la clé de chiffrement dans `keys/` (voir P6). Les clés ne sont jamais commitées.
+3. Déployer `app/` sous Apache/PHP.
+
+### Travailler à plusieurs
+
+- Tout changement de la base passe par un script du dossier `sql/` : une commande tapée directement dans `mysql>` n'existe que dans votre VM.
+- Avant de travailler : `git pull`. Après : `git add` → `git commit` → `git pull` → `git push`.
 
 ## Comptes de test
 
@@ -49,7 +90,9 @@ Créés par `01_create_db.sql`. Mot de passe de **tous** les comptes de test : `
 | y.alaoui, n.tazi, h.berrada | librarian |
 | f.idrissi | accountant |
 | o.chraibi | auditor |
-| s.bennani … (16 adhérents) | member (w.zerouali est désactivé) |
+| s.bennani … (16 adhérents) | member |
+
+Les 20 adhérents n'ont pas tous un compte : 4 sont inscrits au guichet seulement (`members.user_id` NULL), dont Walid Zerouali et Rania Amrani. L'adhésion de Rania Amrani n'est pas active.
 
 Les CIN, téléphones, adresses et numéros de carte sont fictifs (numéros de carte de test publics).
 
