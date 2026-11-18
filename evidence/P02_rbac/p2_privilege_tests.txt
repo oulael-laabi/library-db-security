@@ -1,0 +1,24 @@
+P2 - Verification des privileges RBAC
+Date : Wed Nov 18 03:01:19 PM EST 2026
+
+=== ROLE ADMIN ===
+Grants for role_admin@%
+GRANT USAGE ON *.* TO `role_admin`@`%`
+GRANT SELECT, INSERT, UPDATE ON `library_db`.`books` TO `role_admin`@`%`
+GRANT SELECT, INSERT, UPDATE ON `library_db`.`copies` TO `role_admin`@`%`
+GRANT SELECT, INSERT, UPDATE ON `library_db`.`loans` TO `role_admin`@`%`
+GRANT SELECT, INSERT, UPDATE ON `library_db`.`reservations` TO `role_admin`@`%`
+GRANT UPDATE (`is_active`) ON `library_db`.`users` TO `role_admin`@`%`
+GRANT SELECT ON `library_db`.`v_admin_users` TO `role_admin`@`%`
+
+=== COMPTE TEST ADMIN ===
+Grants for test_admin@localhost
+GRANT USAGE ON *.* TO `test_admin`@`localhost`
+GRANT `role_admin`@`%` TO `test_admin`@`localhost`
+
+=== VUE ADMIN ===
+*************************** 1. row ***************************
+                View: v_admin_users
+         Create View: CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `library_db`.`v_admin_users` AS select `library_db`.`users`.`user_id` AS `user_id`,`library_db`.`users`.`username` AS `username`,`library_db`.`users`.`role` AS `role`,`library_db`.`users`.`is_active` AS `is_active`,`library_db`.`users`.`failed_attempts` AS `failed_attempts`,`library_db`.`users`.`locked_until` AS `locked_until`,`library_db`.`users`.`last_login` AS `last_login`,`library_db`.`users`.`created_at` AS `created_at` from `library_db`.`users`
+character_set_client: utf8mb4
+collation_connection: utf8mb4_0900_ai_ci

@@ -1,0 +1,34 @@
+========================================
+P2 - TEST DE SECURITE DU COMPTE PHP
+========================================
+
+Compte : app_library@localhost
+Role actif : role_app@%
+
+TEST 1 : Authentification
+Resultat : connexion MySQL reussie.
+
+TEST 2 : Verification du role
+CURRENT_USER() = app_library@localhost
+CURRENT_ROLE() = role_app@%
+
+TEST 3 : Acces autorise au catalogue
+Requete :
+SELECT * FROM library_db.books LIMIT 2;
+
+Resultat :
+2 livres retournes.
+Acces autorise.
+
+TEST 4 : Acces interdit aux mots de passe
+Requete :
+SELECT password_hash FROM library_db.users LIMIT 1;
+
+Resultat :
+ERROR 1142 (42000):
+SELECT command denied to user 'app_library'@'localhost'
+for table 'users'.
+
+CONCLUSION :
+Le compte applicatif dispose des droits de lecture
+du catalogue sans acces direct aux mots de passe.

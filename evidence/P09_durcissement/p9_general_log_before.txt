@@ -1,0 +1,9 @@
+========================================
+P9 - VERIFICATION GENERAL_LOG
+Date : Wed Nov 18 04:25:55 PM EST 2026
+========================================
+
+Variable_name	Value
+general_log	OFF
+general_log_file	/var/log/mysql/general.log
+log_error	/var/log/mysql/error.log

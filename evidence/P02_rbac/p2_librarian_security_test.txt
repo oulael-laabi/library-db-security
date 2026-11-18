@@ -1,0 +1,14 @@
+========================================
+P2 - TEST RBAC BIBLIOTHECAIRE
+Date : Wed Nov 18 03:13:51 PM EST 2026
+========================================
+
+TEST 1 : Consultation autorisee des livres
+CURRENT_USER()	CURRENT_ROLE()
+test_librarian@localhost	`role_librarian`@`%`
+book_id	isbn	title	author	publisher	publication_year	category
+1	978-2-3530-3973-9	Le Petit Prince	Antoine de Saint-Exupéry	Gallimard	1943	Roman
+2	978-1-1274-7414-1	L'Étranger	Albert Camus	Gallimard	1942	Roman
+
+TEST 2 : Acces interdit aux mots de passe
+ERROR 1142 (42000) at line 1: SELECT command denied to user 'test_librarian'@'localhost' for table 'users'
