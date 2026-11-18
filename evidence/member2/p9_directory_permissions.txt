@@ -1,0 +1,3 @@
+drwx------ 9 mysql mysql 4096 Nov 18 11:42 /var/lib/mysql
+drwx------ 2 mysql mysql 4096 Sep  6 17:02 /var/lib/mysql-files
+drwxr-x--- 2 mysql adm   4096 Sep 12 08:44 /var/log/mysql
