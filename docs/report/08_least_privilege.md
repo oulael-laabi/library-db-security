@@ -1,6 +1,7 @@
 # 8. Least-Privilege Implementation
 
-> Owner: Member 2
+> Responsible: Member 2 (Mohammed Adam MEZZAT)
+> Scripts: `sql/02_users_roles.sql`, `sql/03_views_least_privilege.sql`, `scripts/set_app_passwords.sh` · Evidence: `evidence/P02_rbac/`
 
 Section 7 defines who may do what. This section explains how the principle of least privilege is applied in practice: each account receives only the tables, columns and operations its job needs, and nothing by default.
 
