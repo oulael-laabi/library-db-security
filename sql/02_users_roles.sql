@@ -64,6 +64,15 @@ GRANT SELECT
 ON library_db.copies
 TO 'role_app';
 
+-- Permissions du login PHP
+-- Lecture limitee aux colonnes necessaires a l'authentification
+GRANT SELECT (user_id, username, password_hash, role, is_active, failed_attempts, locked_until)
+ON library_db.users TO 'role_app';
+
+-- Mise a jour limitee au suivi des connexions et au verrouillage
+GRANT UPDATE (failed_attempts, locked_until, last_login)
+ON library_db.users TO 'role_app';
+
 -- 3. Verification des privileges
 
 -- Responsable : Membre 2

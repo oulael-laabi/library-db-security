@@ -20,15 +20,28 @@ Resultat :
 2 livres retournes.
 Acces autorise.
 
-TEST 4 : Acces interdit aux mots de passe
+TEST 4 : Acces autorise au hash pour le login PHP
 Requete :
-SELECT password_hash FROM library_db.users LIMIT 1;
+SELECT COUNT(password_hash) AS hashes_accessibles
+FROM library_db.users;
+
+Resultat :
+hashes_accessibles = 22
+Acces autorise.
+Aucun hash affiche dans la preuve.
+
+TEST 5 : Suppression des amendes interdite
+Requete :
+DELETE FROM library_db.fines WHERE 1=0;
 
 Resultat :
 ERROR 1142 (42000):
-SELECT command denied to user 'app_library'@'localhost'
-for table 'users'.
+DELETE command denied to user 'app_library'@'localhost'
+for table 'fines'.
 
 CONCLUSION :
-Le compte applicatif dispose des droits de lecture
-du catalogue sans acces direct aux mots de passe.
+Le compte applicatif peut consulter le catalogue
+et lire les hashes necessaires a l'authentification PHP.
+Il ne peut pas supprimer les amendes.
+Le principe du moindre privilege est respecte
+pour les operations testees.

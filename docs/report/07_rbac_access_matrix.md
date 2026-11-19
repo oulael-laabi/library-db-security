@@ -26,7 +26,9 @@ afin de respecter le principe du moindre privilège.
 | role_accountant | v_accountant_payments | SELECT |
 | role_auditor | v_auditor_loans | SELECT |
 | role_member | books | SELECT |
-| role_app | Aucune permission | En attente |
+| role_app | books, copies | SELECT |
+| role_app | users (user_id, username, password_hash, role, is_active, failed_attempts, locked_until) | SELECT |
+| role_app | users (failed_attempts, locked_until, last_login) | UPDATE |
 
 ## Protection des données sensibles
 
@@ -48,7 +50,7 @@ Compte : test_admin@localhost
 
 ## Limites et travaux restants
 
-- Le rôle role_app doit être adapté aux requêtes PHP.
+- Les permissions de role_app pour le login PHP sont configurées ; leur intégration dans l'application PHP reste à valider.
 - Les droits métier du comptable restent à préciser.
 - La restriction d'accès aux données personnelles d'un membre
   nécessite une logique d'autorisation applicative.

@@ -96,3 +96,41 @@ Procedure de reinitialisation controlee :
 
 Cette procedure est documentee mais n'a pas encore ete testee
 de bout en bout.
+
+## Compte applicatif PHP : app_library
+
+Le compte MySQL `app_library@localhost` utilise le role
+`role_app` comme role par defaut.
+
+Permissions necessaires au login PHP :
+
+- SELECT sur books et copies pour consulter le catalogue.
+- SELECT sur les colonnes user_id, username, password_hash,
+  role, is_active, failed_attempts et locked_until de users.
+- UPDATE sur les colonnes failed_attempts, locked_until
+  et last_login de users.
+
+Ces droits permettent a l'application PHP de verifier
+les mots de passe avec password_verify() et de gerer
+les tentatives de connexion.
+
+Le compte applicatif ne possede pas de droit DELETE
+sur la table fines.
+
+## Configuration du mot de passe MySQL
+
+Le mot de passe du compte app_library doit etre defini
+localement par un administrateur MySQL.
+
+Exemple de syntaxe SQL :
+
+    ALTER USER 'app_library'@'localhost'
+    IDENTIFIED WITH caching_sha2_password
+    BY '<mot_de_passe_fort_local>';
+
+Le mot de passe reel ne doit jamais etre enregistre
+dans le depot GitHub ni dans les fichiers de preuve.
+
+La configuration PHP doit utiliser un secret conserve
+hors du depot, par exemple dans une variable
+d'environnement protegee.
