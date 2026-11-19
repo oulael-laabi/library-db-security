@@ -1,6 +1,7 @@
 # 7. RBAC and Access-Control Matrix
 
-> Owner: Member 2 — architecture decision: Member 1
+> Responsible: Member 2 (Mohammed Adam MEZZAT) · Architecture decision (one account per role): Member 1 (Oula EL-LAABI)
+> Scripts: `sql/02_users_roles.sql`, `sql/03_views_least_privilege.sql` · Evidence: `evidence/P02_rbac/`
 
 ## 7.1 Roles
 
@@ -60,7 +61,7 @@ A detail of MySQL explains some grants: an `UPDATE ... WHERE user_id = ?` also n
 | `sql/03_views_least_privilege.sql` | Six least-privilege views and their grants (section 8) |
 | `sql/98_reset_roles.sql` | Clean reset (`DROP USER`, `DROP ROLE`), lab VM only |
 | `scripts/set_app_passwords.sh` | Generates a strong password per account and writes it to `config/db_accounts.env` (mode 600, ignored by Git) |
-| `sql/99_privilege_tests.sql` | `SHOW GRANTS`, role assignments, control queries (no `DELETE`, no global privilege, who reads `password_hash`) |
+| `sql/99_privilege_tests.sql` | `SHOW GRANTS`, role assignments, control queries (no `DELETE`, no global privilege, who reads `password_hash`); evidence: `evidence/P02_rbac/p2_grants_overview.txt` |
 | `scripts/demo_grant_revoke.sh` | `GRANT` / `REVOKE` demonstration seen from the account |
 | `scripts/test_privileges.sh` | 39 allowed/denied tests, one connection per account |
 
