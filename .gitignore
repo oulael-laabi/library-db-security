@@ -1,5 +1,6 @@
 # Secrets — jamais dans Git
 app/config/config.php
+config/db_accounts.env
 keys/*
 !keys/.gitkeep
 *.key

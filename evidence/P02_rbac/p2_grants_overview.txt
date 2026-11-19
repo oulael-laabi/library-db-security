@@ -1,0 +1,104 @@
++------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| Grants for role_app_auth@%                                                                                                                                                                                             |
++------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| GRANT USAGE ON *.* TO `role_app_auth`@`%`                                                                                                                                                                              |
+| GRANT SELECT (`member_id`, `user_id`) ON `library_db`.`members` TO `role_app_auth`@`%`                                                                                                                                 |
+| GRANT SELECT (`staff_id`, `user_id`) ON `library_db`.`staff` TO `role_app_auth`@`%`                                                                                                                                    |
+| GRANT SELECT (`failed_attempts`, `is_active`, `locked_until`, `password_hash`, `role`, `user_id`, `username`), UPDATE (`failed_attempts`, `last_login`, `locked_until`) ON `library_db`.`users` TO `role_app_auth`@`%` |
++------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
++------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| Grants for role_admin@%                                                                                                                                                                  |
++------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| GRANT USAGE ON *.* TO `role_admin`@`%`                                                                                                                                                   |
+| GRANT SELECT, INSERT, UPDATE ON `library_db`.`staff` TO `role_admin`@`%`                                                                                                                 |
+| GRANT SELECT (`user_id`), INSERT (`is_active`, `password_hash`, `role`, `username`), UPDATE (`failed_attempts`, `is_active`, `locked_until`) ON `library_db`.`users` TO `role_admin`@`%` |
+| GRANT SELECT ON `library_db`.`v_admin_users` TO `role_admin`@`%`                                                                                                                         |
++------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
++-------------------------------------------------------------------------------------------------------------------------------------------------+
+| Grants for role_librarian@%                                                                                                                     |
++-------------------------------------------------------------------------------------------------------------------------------------------------+
+| GRANT USAGE ON *.* TO `role_librarian`@`%`                                                                                                      |
+| GRANT SELECT, INSERT, UPDATE ON `library_db`.`books` TO `role_librarian`@`%`                                                                    |
+| GRANT SELECT, INSERT, UPDATE ON `library_db`.`copies` TO `role_librarian`@`%`                                                                   |
+| GRANT SELECT ON `library_db`.`fines` TO `role_librarian`@`%`                                                                                    |
+| GRANT SELECT, INSERT, UPDATE ON `library_db`.`loans` TO `role_librarian`@`%`                                                                    |
+| GRANT SELECT (`member_id`), INSERT, UPDATE (`address`, `email`, `membership_status`, `phone`) ON `library_db`.`members` TO `role_librarian`@`%` |
+| GRANT INSERT ON `library_db`.`payments` TO `role_librarian`@`%`                                                                                 |
+| GRANT SELECT, INSERT, UPDATE ON `library_db`.`reservations` TO `role_librarian`@`%`                                                             |
+| GRANT SELECT ON `library_db`.`v_librarian_members` TO `role_librarian`@`%`                                                                      |
+| GRANT SELECT ON `library_db`.`v_staff_directory` TO `role_librarian`@`%`                                                                        |
++-------------------------------------------------------------------------------------------------------------------------------------------------+
++-------------------------------------------------------------------------------------------------------------------+
+| Grants for role_accountant@%                                                                                      |
++-------------------------------------------------------------------------------------------------------------------+
+| GRANT USAGE ON *.* TO `role_accountant`@`%`                                                                       |
+| GRANT SELECT, INSERT, UPDATE (`status`, `waived_by`) ON `library_db`.`fines` TO `role_accountant`@`%`             |
+| GRANT SELECT (`due_date`, `loan_id`, `member_id`, `return_date`) ON `library_db`.`loans` TO `role_accountant`@`%` |
+| GRANT INSERT ON `library_db`.`payments` TO `role_accountant`@`%`                                                  |
+| GRANT SELECT ON `library_db`.`v_accountant_payments` TO `role_accountant`@`%`                                     |
+| GRANT SELECT ON `library_db`.`v_staff_salaries` TO `role_accountant`@`%`                                          |
++-------------------------------------------------------------------------------------------------------------------+
++----------------------------------------------------------------------------+
+| Grants for role_auditor@%                                                  |
++----------------------------------------------------------------------------+
+| GRANT USAGE ON *.* TO `role_auditor`@`%`                                   |
+| GRANT SELECT ON `library_db`.`fines` TO `role_auditor`@`%`                 |
+| GRANT SELECT ON `library_db`.`v_accountant_payments` TO `role_auditor`@`%` |
+| GRANT SELECT ON `library_db`.`v_auditor_loans` TO `role_auditor`@`%`       |
+| GRANT SELECT ON `library_db`.`v_staff_directory` TO `role_auditor`@`%`     |
++----------------------------------------------------------------------------+
++---------------------------------------------------------------------------------------------------------------------------------------+
+| Grants for role_member@%                                                                                                              |
++---------------------------------------------------------------------------------------------------------------------------------------+
+| GRANT USAGE ON *.* TO `role_member`@`%`                                                                                               |
+| GRANT SELECT ON `library_db`.`books` TO `role_member`@`%`                                                                             |
+| GRANT SELECT (`book_id`, `copy_id`, `status`) ON `library_db`.`copies` TO `role_member`@`%`                                           |
+| GRANT SELECT (`amount`, `fine_id`, `issued_date`, `loan_id`, `reason`, `status`) ON `library_db`.`fines` TO `role_member`@`%`         |
+| GRANT SELECT (`copy_id`, `due_date`, `loan_date`, `loan_id`, `member_id`, `return_date`) ON `library_db`.`loans` TO `role_member`@`%` |
+| GRANT SELECT, INSERT, UPDATE (`status`) ON `library_db`.`reservations` TO `role_member`@`%`                                           |
++---------------------------------------------------------------------------------------------------------------------------------------+
++----------------+-----------------+
+| compte         | role_attribue   |
++----------------+-----------------+
+| app_accountant | role_accountant |
+| app_admin      | role_admin      |
+| app_auditor    | role_auditor    |
+| app_auth       | role_app_auth   |
+| app_librarian  | role_librarian  |
+| app_member     | role_member     |
++----------------+-----------------+
++----------------+-----------------+
+| compte         | role_par_defaut |
++----------------+-----------------+
+| app_accountant | role_accountant |
+| app_admin      | role_admin      |
+| app_auditor    | role_auditor    |
+| app_auth       | role_app_auth   |
+| app_librarian  | role_librarian  |
+| app_member     | role_member     |
++----------------+-----------------+
++----------------+-----------+-----------------------+----------------+
+| user           | host      | plugin                | account_locked |
++----------------+-----------+-----------------------+----------------+
+| app_accountant | localhost | caching_sha2_password | N              |
+| app_admin      | localhost | caching_sha2_password | N              |
+| app_auditor    | localhost | caching_sha2_password | N              |
+| app_auth       | localhost | caching_sha2_password | N              |
+| app_librarian  | localhost | caching_sha2_password | N              |
+| app_member     | localhost | caching_sha2_password | N              |
++----------------+-----------+-----------------------+----------------+
++---------------------+----------------+
+| GRANTEE             | PRIVILEGE_TYPE |
++---------------------+----------------+
+| 'role_app_auth'@'%' | SELECT         |
++---------------------+----------------+
++-----------------------+---------------+----------------+
+| TABLE_NAME            | SECURITY_TYPE | DEFINER        |
++-----------------------+---------------+----------------+
+| v_accountant_payments | DEFINER       | root@localhost |
+| v_admin_users         | DEFINER       | root@localhost |
+| v_auditor_loans       | DEFINER       | root@localhost |
+| v_librarian_members   | DEFINER       | root@localhost |
+| v_staff_directory     | DEFINER       | root@localhost |
+| v_staff_salaries      | DEFINER       | root@localhost |
++-----------------------+---------------+----------------+

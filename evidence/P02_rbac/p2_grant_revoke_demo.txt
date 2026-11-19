@@ -1,0 +1,31 @@
+========================================
+P2 - DÉMONSTRATION GRANT / REVOKE
+Compte : app_member@localhost (rôle role_member)
+Date : Thu Nov 19 01:27:58 PM EST 2026
+========================================
+
+ÉTAPE 1 - Avant : role_member n'a aucun droit sur staff
+  admin> SHOW GRANTS FOR 'role_member';
+  (aucun privilège sur staff)
+  app_member> SELECT staff_id, full_name, position FROM library_db.staff LIMIT 2;
+  ERROR 1142 (42000) at line 1: SELECT command denied to user 'app_member'@'localhost' for table 'staff'
+
+ÉTAPE 2 - GRANT SELECT ON library_db.staff TO 'role_member'
+  admin> SHOW GRANTS FOR 'role_member';
+  GRANT SELECT ON `library_db`.`staff` TO `role_member`@`%`
+  app_member> SELECT staff_id, full_name, position FROM library_db.staff LIMIT 2;
+  +----------+----------------+-----------------+
+  | staff_id | full_name      | position        |
+  +----------+----------------+-----------------+
+  |        1 | Karim Rachidi  | Administrateur  |
+  |        2 | Youssef Alaoui | Bibliothécaire  |
+  +----------+----------------+-----------------+
+
+ÉTAPE 3 - REVOKE SELECT ON library_db.staff FROM 'role_member'
+  admin> SHOW GRANTS FOR 'role_member';
+  (aucun privilège sur staff)
+  app_member> SELECT staff_id, full_name, position FROM library_db.staff LIMIT 2;
+  ERROR 1142 (42000) at line 1: SELECT command denied to user 'app_member'@'localhost' for table 'staff'
+
+CONCLUSION : le droit accordé par GRANT est actif immédiatement pour
+le compte qui a ce rôle, et REVOKE le retire : la même requête est refusée.

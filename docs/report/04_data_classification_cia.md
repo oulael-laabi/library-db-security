@@ -45,7 +45,7 @@ The *data owner* is the business role accountable for the data and for deciding 
 | `fines` | Accountant | Accountant (issue, collect, waive with attribution); librarians (see whether a member owes money); the member concerned; auditor (read-only). |
 | `payments` | Accountant | Accountant and the librarian who receives the payment (insert); auditor (read-only, without card data). |
 
-The role names match those used in `sql/02_users_roles.sql`: `role_admin`, `role_librarian`, `role_accountant`, `role_auditor`, `role_member` and the application service account `role_app`.
+The role names match those used in `sql/02_users_roles.sql`: `role_admin`, `role_librarian`, `role_accountant`, `role_auditor`, `role_member`, plus `role_app_auth` for the login step. The application uses one MySQL account per role (section 7.2).
 
 ## 4.4 Data classification table
 
@@ -79,7 +79,7 @@ Columns not listed (primary keys, foreign keys, dates and statuses) take the cla
 | C1. No one can read a password, even an administrator. | Bcrypt hashing; no role is granted `SELECT` on `password_hash`; profile tables (`staff`, `members`) are separate from `users`, so reading a profile never exposes a hash. |
 | C2. Personal identifiers (`cin`, address, date of birth, phone, salary, card number) are unreadable if the database files or a backup are stolen. | Encryption at rest (P6); keys stored outside the database and outside Git (`keys/` is git-ignored). |
 | C3. Each role sees only the columns it needs. | Least-privilege views (`v_librarian_members`, `v_accountant_payments`, `v_admin_users`…) (P2). |
-| C4. A member sees only their own data. | The application filters on the session's `member_id`; the `role_app` account has no direct access to other members' data beyond what the application needs (P2/P3). |
+| C4. A member sees only their own data. | The application filters on the session's `member_id`; the `app_member` account cannot read `members`, `staff`, `users` or `payments` at all, and cannot write to `loans` (P2/P3). |
 | C5. Data is protected in transit. | MySQL listens on 127.0.0.1 only; TLS is available and can be required (P6/P9). |
 
 ### Integrity requirements
