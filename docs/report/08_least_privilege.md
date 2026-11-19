@@ -1,136 +1,65 @@
-# Least Privilege
+# 8. Least-Privilege Implementation
 
-> Responsable : Membre 2
+> Owner: Member 2
 
-# P2 — Comptes de test RBAC
+Section 7 defines who may do what. This section explains how the principle of least privilege is applied in practice: each account receives only the tables, columns and operations its job needs, and nothing by default.
 
-## Objectif
+## 8.1 Three levels of restriction
 
-Valider les permissions des rôles MySQL dans la base library_db.
+MySQL lets us restrict access at three levels. We use the narrowest level that still lets the role work.
 
-## Comptes utilisés
+| Level | Example in our system | When we use it |
+|---|---|---|
+| Table | `GRANT SELECT, INSERT, UPDATE ON books TO role_librarian` | The role needs the whole table (catalogue) |
+| Column | `GRANT UPDATE (status, waived_by) ON fines TO role_accountant` | The role needs only some columns: the accountant can waive a fine but cannot change its amount |
+| View | `GRANT SELECT ON v_librarian_members TO role_librarian` | The role must read a table that contains confidential columns |
 
-| Compte | Rôle attribué |
-|---|---|
-| test_admin@localhost | role_admin |
-| test_librarian@localhost | role_librarian |
-| test_accountant@localhost | role_accountant |
-| test_auditor@localhost | role_auditor |
-| test_member@localhost | role_member |
+Column grants control both directions. The librarian can **insert** a member, including the CIN typed at the desk during registration, but can never **read** the CIN afterwards, because no `SELECT` is granted on that column.
 
-## Procédure de création
+## 8.2 Least-privilege views
 
-Les comptes doivent être créés par un administrateur MySQL.
+All views use `SQL SECURITY DEFINER`: the view reads the table with the rights of its creator (the MySQL administrator), so the role only needs `SELECT` on the view, never on the table.
 
-Exemple pour le compte administrateur :
+| View | Granted to | Shows | Hides (classification, section 4) |
+|---|---|---|---|
+| `v_admin_users` | admin | user_id, username, role, is_active, failed_attempts, locked_until, last_login, created_at | `password_hash` (Critical) |
+| `v_librarian_members` | librarian | member_id, full_name, email, phone, membership_date, membership_status | `cin`, `address`, `date_of_birth` (Confidential) |
+| `v_staff_directory` | librarian, auditor | staff_id, full_name, position | `salary`, `phone`, `email` |
+| `v_staff_salaries` | accountant | staff_id, full_name, position, salary | personal contact details |
+| `v_accountant_payments` | accountant, auditor | payment_id, fine_id, amount, method, paid_at, received_by | `card_number`, `card_holder` (Financial) |
+| `v_auditor_loans` | auditor | every loan column | — (read-only access, no write grant) |
 
-    CREATE USER IF NOT EXISTS 'test_admin'@'localhost'
-    IDENTIFIED BY '<mot_de_passe_local>';
+## 8.3 Application accounts
 
-    GRANT 'role_admin' TO 'test_admin'@'localhost';
+| Account | Default role | Used by |
+|---|---|---|
+| `app_auth` | `role_app_auth` | Login page only |
+| `app_admin` | `role_admin` | Pages of a logged-in administrator |
+| `app_librarian` | `role_librarian` | Pages of a logged-in librarian |
+| `app_accountant` | `role_accountant` | Pages of a logged-in accountant |
+| `app_auditor` | `role_auditor` | Pages of a logged-in auditor |
+| `app_member` | `role_member` | Pages of a logged-in member |
 
-    SET DEFAULT ROLE 'role_admin'
-    TO 'test_admin'@'localhost';
+Hardening choices for these accounts:
 
-La même procédure doit être adaptée aux quatre autres comptes.
+- **`'localhost'` only**: the accounts cannot connect from another machine.
+- **No global privilege** and no privilege on other databases (`sql/99_privilege_tests.sql`, check 4).
+- **No password in Git.** Accounts are created with `RANDOM PASSWORD`. `scripts/set_app_passwords.sh` then generates a 24-character password per account, applies it with `ALTER USER`, and writes it to `config/db_accounts.env` (mode 600, listed in `.gitignore`). The PHP configuration and the test script read this file. Running the script again rotates every password.
+- **Default role set** (`SET DEFAULT ROLE`), so the right privileges are active from the first query, and only those.
 
-Les rôles doivent être créés préalablement avec
-sql/02_users_roles.sql.
+## 8.4 What least privilege prevents: examples
 
-Les vues et leurs permissions sont définies dans
-sql/03_views_least_privilege.sql.
+| Attempt | Account | MySQL answer |
+|---|---|---|
+| Read the national ID numbers | `app_librarian` | `ERROR 1143: SELECT command denied … for column 'cin'` |
+| Lower a fine to 1 MAD | `app_accountant` | `ERROR 1143: UPDATE command denied … for column 'amount'` |
+| Extend one's own loan | `app_member` | `ERROR 1142: UPDATE command denied … for table 'loans'` |
+| Delete a payment | `app_accountant` | `ERROR 1142: DELETE command denied … for table 'payments'` |
+| Read password hashes | `app_admin` | `ERROR 1143: SELECT command denied … for column 'password_hash'` |
+| Read the catalogue during login | `app_auth` | `ERROR 1142: SELECT command denied … for table 'books'` |
 
-## Vérifications effectuées
+Full results: `evidence/P02_rbac/p2_privilege_tests.txt` (39 tests, all passed).
 
-Les cinq comptes ont été vérifiés dans :
+## 8.5 Reset procedure
 
-- mysql.user
-- mysql.role_edges
-- mysql.default_roles
-
-Résultats :
-
-- comptes présents ;
-- comptes non verrouillés ;
-- rôles correctement attribués ;
-- rôles par défaut correctement configurés.
-
-## Sécurité
-
-Les mots de passe utilisés pour les tests sont locaux.
-
-Aucun mot de passe réel ne doit être publié sur GitHub.
-
-Les comptes de test ne doivent pas être utilisés
-dans un environnement de production.
-
-## Limites
-
-La création des comptes de test n'est pas automatisée
-dans les scripts SQL principaux.
-
-Les permissions accordées par les scripts RBAC ne
-révoquent pas automatiquement d'anciens privilèges
-éventuellement présents sur une installation existante.
-
-## Reinitialisation controlee des roles RBAC
-
-Le script `sql/02_users_roles.sql` utilise `CREATE ROLE IF NOT EXISTS`
-pour permettre une execution sans suppression des roles existants.
-
-Pour reinitialiser les privileges, un script distinct est disponible :
-`sql/02_reset_roles.sql`.
-
-Ce script contient `DROP ROLE IF EXISTS` pour les six roles RBAC.
-
-ATTENTION : cette operation supprime les roles et leurs attributions.
-Elle ne doit pas etre executee sur la base active sans autorisation.
-
-Procedure de reinitialisation controlee :
-1. Sauvegarder les attributions de roles de tous les comptes concernes.
-2. Executer `sql/02_reset_roles.sql` dans un environnement de test.
-3. Reexecuter `sql/02_users_roles.sql`.
-4. Reexecuter `sql/03_views_least_privilege.sql`.
-5. Restaurer les attributions des comptes non couverts par les scripts.
-6. Verifier les permissions avec `SHOW GRANTS` et les tests RBAC.
-
-Cette procedure est documentee mais n'a pas encore ete testee
-de bout en bout.
-
-## Compte applicatif PHP : app_library
-
-Le compte MySQL `app_library@localhost` utilise le role
-`role_app` comme role par defaut.
-
-Permissions necessaires au login PHP :
-
-- SELECT sur books et copies pour consulter le catalogue.
-- SELECT sur les colonnes user_id, username, password_hash,
-  role, is_active, failed_attempts et locked_until de users.
-- UPDATE sur les colonnes failed_attempts, locked_until
-  et last_login de users.
-
-Ces droits permettent a l'application PHP de verifier
-les mots de passe avec password_verify() et de gerer
-les tentatives de connexion.
-
-Le compte applicatif ne possede pas de droit DELETE
-sur la table fines.
-
-## Configuration du mot de passe MySQL
-
-Le mot de passe du compte app_library doit etre defini
-localement par un administrateur MySQL.
-
-Exemple de syntaxe SQL :
-
-    ALTER USER 'app_library'@'localhost'
-    IDENTIFIED WITH caching_sha2_password
-    BY '<mot_de_passe_fort_local>';
-
-Le mot de passe reel ne doit jamais etre enregistre
-dans le depot GitHub ni dans les fichiers de preuve.
-
-La configuration PHP doit utiliser un secret conserve
-hors du depot, par exemple dans une variable
-d'environnement protegee.
+`sql/02_users_roles.sql` uses `CREATE ROLE IF NOT EXISTS` and `CREATE USER IF NOT EXISTS`, so it can be run again safely. It only **adds** privileges: it never removes one granted earlier by hand. To return to a known state, `sql/98_reset_roles.sql` drops the six application accounts and the six roles, including the objects of the first version of phase 2 (`role_app`, `app_library`, `test_*` accounts). It is used only in the lab VM, followed by `02`, `03` and `set_app_passwords.sh`. This cycle was tested end to end: after the reset no `app_*` account remains, and after reinstalling, the 39 tests pass again.

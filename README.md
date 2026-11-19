@@ -69,9 +69,20 @@ sudo mysql < sql/99_privilege_tests.sql
 
 `02` rôles et comptes (P2) → `03` vues de moindre privilège (P2) → `04` chiffrement (P6) → `05` audit (P7) → `06` requêtes de détection (P7/P10) → `99` tests de privilèges.
 
+Puis donner un mot de passe aux comptes MySQL de l'application et vérifier les privilèges :
+
+```bash
+bash scripts/set_app_passwords.sh   # écrit config/db_accounts.env (600, jamais commité)
+bash scripts/test_privileges.sh     # attendu : 39 PASS, 0 FAIL
+```
+
+L'application utilise **un compte MySQL par rôle** : `app_auth` pour le login, puis `app_admin`, `app_librarian`, `app_accountant`, `app_auditor` ou `app_member` selon le rôle de la session (rapport, section 7.2).
+
+Pour repartir de zéro sur les rôles et comptes (VM du labo uniquement) : `sudo mysql < sql/98_reset_roles.sql`, puis relancer `02`, `03` et `set_app_passwords.sh`.
+
 ### 4. Configurer et déployer l'application
 
-1. Copier `app/config/config.example.php` en `app/config/config.php` et renseigner les identifiants du compte applicatif (P2/P3). `config.php` n'est jamais commité.
+1. Copier `app/config/config.example.php` en `app/config/config.php` et lui faire lire les mots de passe de `config/db_accounts.env` (P2/P3). `config.php` n'est jamais commité.
 2. Générer la clé de chiffrement dans `keys/` (voir P6). Les clés ne sont jamais commitées.
 3. Déployer `app/` sous Apache/PHP.
 
