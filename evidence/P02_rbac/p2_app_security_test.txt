@@ -1,0 +1,47 @@
+========================================
+P2 - TEST DE SECURITE DU COMPTE PHP
+========================================
+
+Compte : app_library@localhost
+Role actif : role_app@%
+
+TEST 1 : Authentification
+Resultat : connexion MySQL reussie.
+
+TEST 2 : Verification du role
+CURRENT_USER() = app_library@localhost
+CURRENT_ROLE() = role_app@%
+
+TEST 3 : Acces autorise au catalogue
+Requete :
+SELECT * FROM library_db.books LIMIT 2;
+
+Resultat :
+2 livres retournes.
+Acces autorise.
+
+TEST 4 : Acces autorise au hash pour le login PHP
+Requete :
+SELECT COUNT(password_hash) AS hashes_accessibles
+FROM library_db.users;
+
+Resultat :
+hashes_accessibles = 22
+Acces autorise.
+Aucun hash affiche dans la preuve.
+
+TEST 5 : Suppression des amendes interdite
+Requete :
+DELETE FROM library_db.fines WHERE 1=0;
+
+Resultat :
+ERROR 1142 (42000):
+DELETE command denied to user 'app_library'@'localhost'
+for table 'fines'.
+
+CONCLUSION :
+Le compte applicatif peut consulter le catalogue
+et lire les hashes necessaires a l'authentification PHP.
+Il ne peut pas supprimer les amendes.
+Le principe du moindre privilege est respecte
+pour les operations testees.

@@ -1,0 +1,25 @@
+P2 - DEMONSTRATION GRANT / REVOKE
+
+Compte : test_member@localhost
+Role temporaire : role_grant_test@%
+
+1. GRANT SELECT ON library_db.reservations
+   Resultat : acces autorise.
+   La requete SELECT retourne 2 reservations.
+
+2. REVOKE SELECT ON library_db.reservations
+   Resultat : privilege retire.
+
+3. Verification apres REVOKE
+   Roles actifs :
+   role_grant_test, role_member
+
+   Requete :
+   SELECT * FROM library_db.reservations LIMIT 2;
+
+   Resultat :
+   ERROR 1142 (42000):
+   SELECT command denied to user 'test_member'@'localhost'
+   for table 'reservations'
+
+CONCLUSION : GRANT et REVOKE fonctionnent correctement.
