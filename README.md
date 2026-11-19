@@ -74,6 +74,7 @@ Puis donner un mot de passe aux comptes MySQL de l'application et vérifier les 
 ```bash
 bash scripts/set_app_passwords.sh   # écrit config/db_accounts.env (600, jamais commité)
 bash scripts/test_privileges.sh     # attendu : 39 PASS, 0 FAIL
+bash scripts/demo_grant_revoke.sh   # démo GRANT / REVOKE vue depuis app_member
 ```
 
 L'application utilise **un compte MySQL par rôle** : `app_auth` pour le login, puis `app_admin`, `app_librarian`, `app_accountant`, `app_auditor` ou `app_member` selon le rôle de la session (rapport, section 7.2).

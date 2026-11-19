@@ -60,7 +60,8 @@ A detail of MySQL explains some grants: an `UPDATE ... WHERE user_id = ?` also n
 | `sql/03_views_least_privilege.sql` | Six least-privilege views and their grants (section 8) |
 | `sql/98_reset_roles.sql` | Clean reset (`DROP USER`, `DROP ROLE`), lab VM only |
 | `scripts/set_app_passwords.sh` | Generates a strong password per account and writes it to `config/db_accounts.env` (mode 600, ignored by Git) |
-| `sql/99_privilege_tests.sql` | `SHOW GRANTS`, role assignments, control queries, `GRANT`/`REVOKE` demonstration |
+| `sql/99_privilege_tests.sql` | `SHOW GRANTS`, role assignments, control queries (no `DELETE`, no global privilege, who reads `password_hash`) |
+| `scripts/demo_grant_revoke.sh` | `GRANT` / `REVOKE` demonstration seen from the account |
 | `scripts/test_privileges.sh` | 39 allowed/denied tests, one connection per account |
 
 Accounts are created with `IDENTIFIED BY RANDOM PASSWORD`, so no password is ever stored in the repository.
@@ -81,4 +82,14 @@ Result: **39 PASS, 0 FAIL** (evidence: `evidence/P02_rbac/p2_privilege_tests.txt
 | `app_member` | `UPDATE loans SET due_date='2030-01-01'` | DENY | `ERROR 1142 … for table 'loans'` |
 | `app_auth` | `SELECT title FROM books` | DENY | `ERROR 1142 … for table 'books'` |
 
-The `GRANT` / `REVOKE` demonstration in `sql/99_privilege_tests.sql` grants `SELECT` on `staff` to `role_member`, shows it in `SHOW GRANTS`, then revokes it. To show the effect on the account, connect as `app_member` between the two steps: `SELECT full_name FROM staff` succeeds after the `GRANT` and is refused (`ERROR 1142`) after the `REVOKE`.
+### GRANT / REVOKE demonstration
+
+`scripts/demo_grant_revoke.sh` shows that a privilege change takes effect on the account immediately (evidence: `evidence/P02_rbac/p2_grant_revoke_demo.txt`). The member account has no right on `staff`, which holds salaries and phone numbers.
+
+| Step | Administrator | `app_member` runs `SELECT … FROM staff` |
+|---|---|---|
+| 1. Before | `SHOW GRANTS`: no privilege on `staff` | `ERROR 1142 … for table 'staff'` |
+| 2. GRANT | `GRANT SELECT ON library_db.staff TO 'role_member'` | 2 rows returned |
+| 3. REVOKE | `REVOKE SELECT ON library_db.staff FROM 'role_member'` | `ERROR 1142` again |
+
+The privilege is granted to the **role**, not to the account: every account holding `role_member` gains and loses it at the same time. This is the main advantage of RBAC: changing what a job may do is one statement, not one per user. The script always ends with the `REVOKE`, even if a step fails, so the demonstration cannot leave an excessive privilege behind.

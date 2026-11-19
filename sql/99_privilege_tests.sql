@@ -4,9 +4,10 @@
 -- À exécuter en tant qu'administrateur MySQL : sudo mysql < sql/99_privilege_tests.sql
 --
 -- Ce fichier montre CE QUI EST ACCORDÉ (SHOW GRANTS, rôles, vues) et
--- fait la démonstration GRANT / REVOKE.
+-- contrôle qu'aucun droit dangereux n'existe.
 -- Les tests « autorisé / refusé » compte par compte sont dans
--- scripts/test_privileges.sh (il faut se connecter avec chaque compte).
+-- scripts/test_privileges.sh, la démonstration GRANT / REVOKE dans
+-- scripts/demo_grant_revoke.sh (il faut se connecter avec chaque compte).
 -- =====================================================================
 
 USE library_db;
@@ -67,11 +68,5 @@ WHERE TABLE_SCHEMA = 'library_db'
 ORDER BY TABLE_NAME;
 
 -- 8. Démonstration GRANT / REVOKE
---    Le membre n'a aucun droit sur la table staff (salaires, téléphones).
---    On lui accorde temporairement SELECT sur staff, puis on le retire.
-GRANT SELECT ON library_db.staff TO 'role_member';
-SHOW GRANTS FOR 'role_member';      -- la ligne « GRANT SELECT ON staff » apparaît
-REVOKE SELECT ON library_db.staff FROM 'role_member';
-SHOW GRANTS FOR 'role_member';      -- elle a disparu
--- Pour voir l'effet côté compte : se connecter en app_member entre les
--- deux étapes et lancer SELECT full_name FROM staff (autorisé puis ERROR 1142).
+--    Elle se fait dans scripts/demo_grant_revoke.sh : il faut se connecter
+--    avec app_member pour voir la requête autorisée puis refusée.
