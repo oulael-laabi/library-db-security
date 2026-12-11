@@ -83,9 +83,18 @@ Pour repartir de zéro sur les rôles et comptes (VM du labo uniquement) : `sudo
 
 ### 4. Configurer et déployer l'application
 
-1. Copier `app/config/config.example.php` en `app/config/config.php` et lui faire lire les mots de passe de `config/db_accounts.env` (P2/P3). `config.php` n'est jamais commité.
+1. Copier la configuration (aucun mot de passe dedans : `app/includes/db.php` lit ceux des comptes `app_*` dans `config/db_accounts.env`). `config.php` n'est jamais commité.
+   ```bash
+   cp app/config/config.example.php app/config/config.php
+   ```
 2. Générer la clé de chiffrement dans `keys/` (voir P6). Les clés ne sont jamais commitées.
-3. Déployer `app/` sous Apache/PHP.
+3. Lancer l'application et tester l'authentification (P3) :
+   ```bash
+   php -S localhost:8000 -t app/public      # 2e terminal ; ouvrir http://localhost:8000
+   bash scripts/test_auth.sh                # attendu : 25 PASS, 0 FAIL
+   ```
+   Seul `app/public/` doit être exposé. Avec Apache (`DocumentRoot` = `app/public`), `www-data` doit pouvoir lire `config/db_accounts.env` (voir `evidence/P03_authentification/README.md`).
+4. Créer un compte applicatif : `php scripts/create_user.php <username> <role>` (mot de passe saisi sans écho).
 
 ### Travailler à plusieurs
 
