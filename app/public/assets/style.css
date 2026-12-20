@@ -17,3 +17,4 @@ tr.late td { background: #fff1f0; }
 .flash { background: #fff4ce; padding: .6rem; }
 .muted { color: #5b6273; font-size: .9rem; }
 code { background: #f0f2f5; padding: 0 .25rem; border-radius: 3px; }
+pre.sql { background: #f0f2f5; padding: .6rem; white-space: pre-wrap; font-size: .85rem; }

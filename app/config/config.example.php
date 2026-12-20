@@ -24,5 +24,8 @@ return [
         'max_login_attempts'   => 5,        // échecs avant verrouillage
         'lockout_minutes'      => 15,
         'loan_days'            => 14,       // durée d'un emprunt
+        // P4 : active la page VULNÉRABLE search_vuln.php (labo, accès local
+        // seulement). P9 : passer à false. Absent = false (désactivé).
+        'lab_vulnerable_pages' => true,
     ],
 ];
