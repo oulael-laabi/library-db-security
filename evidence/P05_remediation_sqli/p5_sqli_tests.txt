@@ -1,0 +1,23 @@
+== P4/P5 tests d'injection SQL — 2026-12-20T07:19:27-05:00 — http://localhost:8000
+   Connecté en adhérent s.bennani (compte MySQL app_member).
+
+-- AVANT : page vulnérable (search_vuln.php) — la faille DOIT marcher --
+PASS  recherche normale 'the' trouve 1 livre (attendu: 1)
+PASS  tautologie OR 1=1 -> tout le catalogue (30) (attendu: 30)
+PASS  UNION loans -> emprunts de TOUS (64) (attendu: 64)
+PASS  UNION fines -> amendes de TOUS (17) (attendu: 17)
+
+   Mais le moindre privilège (P2) bloque les tables sensibles :
+PASS  UNION users -> MySQL refuse (1142) (attendu: yes)
+PASS  UNION staff -> MySQL refuse (1142) (attendu: yes)
+PASS  guillemet seul -> erreur SQL affichée (attendu: yes)
+
+-- APRÈS : page sécurisée (search.php) — la MÊME attaque ne marche plus --
+PASS  recherche normale 'the' trouve toujours des livres (>0) (attendu: oui)
+PASS  tautologie OR 1=1 -> 0 résultat (attendu: 0)
+PASS  UNION loans -> 0 résultat (attendu: 0)
+PASS  UNION fines -> 0 résultat (attendu: 0)
+PASS  UNION users -> 0 résultat (attendu: 0)
+PASS  guillemet seul -> aucune erreur SQL affichée (attendu: no)
+
+== Résultat : 13 PASS, 0 FAIL
