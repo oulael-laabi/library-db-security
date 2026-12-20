@@ -1,0 +1,6 @@
+Time | Event | User ID | Account | Success | IP
+2026-12-20 09:46:40.569728 | LOGIN_FAIL_UNKNOWN_USER | NULL | app_auth@localhost | 0 | 127.0.0.1
+2026-12-20 09:47:11.523590 | LOGIN_FAIL | 6 | app_auth@localhost | 0 | 127.0.0.1
+2026-12-20 09:47:36.520064 | LOGIN_FAIL | 6 | app_auth@localhost | 0 | 127.0.0.1
+2026-12-20 09:48:58.875142 | LOGIN_OK | 6 | app_auth@localhost | 1 | 127.0.0.1
+2026-12-20 09:57:01.631292 | LOGOUT | 6 | app_auditor@localhost | 1 | 127.0.0.1

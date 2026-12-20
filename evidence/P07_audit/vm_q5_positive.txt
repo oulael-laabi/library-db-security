@@ -1,0 +1,11 @@
+Array
+(
+    [audit_id] => 27
+    [event_type] => ACCESS_DENIED
+    [resource_type] => page
+    [actor_user_id] => 6
+    [success] => 0
+    [ip_address] => 127.0.0.1
+)
+Q5 POSITIVE TEST: PASS
+Test transaction rolled back.

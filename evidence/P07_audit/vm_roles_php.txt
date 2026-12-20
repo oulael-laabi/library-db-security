@@ -1,0 +1,51 @@
+P7 lab | MySQL 8.0.46-0ubuntu0.24.04.4 | PHP 8.3.6
+PASS  app_auth can append an application event
+PASS  app_auth SELECT follows auditor-only policy
+PASS  app_auth UPDATE denied
+PASS  app_auth DELETE denied
+PASS  app_auth cannot set mysql_account
+PASS  app_auth cannot submit a database-only event
+PASS  app_admin can append an application event
+PASS  app_admin SELECT follows auditor-only policy
+PASS  app_admin UPDATE denied
+PASS  app_admin DELETE denied
+PASS  app_admin cannot set mysql_account
+PASS  app_admin cannot submit a database-only event
+PASS  app_librarian can append an application event
+PASS  app_librarian SELECT follows auditor-only policy
+PASS  app_librarian UPDATE denied
+PASS  app_librarian DELETE denied
+PASS  app_librarian cannot set mysql_account
+PASS  app_librarian cannot submit a database-only event
+PASS  app_accountant can append an application event
+PASS  app_accountant SELECT follows auditor-only policy
+PASS  app_accountant UPDATE denied
+PASS  app_accountant DELETE denied
+PASS  app_accountant cannot set mysql_account
+PASS  app_accountant cannot submit a database-only event
+PASS  app_auditor can append an application event
+PASS  app_auditor SELECT follows auditor-only policy
+PASS  app_auditor UPDATE denied
+PASS  app_auditor DELETE denied
+PASS  app_auditor cannot set mysql_account
+PASS  app_auditor cannot submit a database-only event
+PASS  app_member can append an application event
+PASS  app_member SELECT follows auditor-only policy
+PASS  app_member UPDATE denied
+PASS  app_member DELETE denied
+PASS  app_member cannot set mysql_account
+PASS  app_member cannot submit a database-only event
+PASS  LOGIN_FAIL_UNKNOWN_USER uses the M3 login connection
+PASS  LOGIN_FAIL uses the M3 login connection
+PASS  LOGIN_BLOCKED uses the M3 login connection
+PASS  LOGIN_OK uses the M3 login connection
+PASS  inconsistent login outcome rejected
+PASS  M3 sets the session actor
+PASS  IPv6, failure outcome and query redaction
+PASS  synthetic sensitive-read metadata
+PASS  free-form sensitive detail rejected
+PASS  unknown username discarded
+PASS  M3 book event mapped
+PASS  M3 admin event mapped
+PASS  no additional committed audit rows
+RESULT  49 PASS, 0 FAIL
