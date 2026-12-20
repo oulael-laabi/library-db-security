@@ -12,10 +12,16 @@ const MEMBERSHIP_STATUSES = ['active', 'suspended', 'expired'];
 
 function members_list(): array
 {
-    return db()->query(
-        'SELECT member_id, full_name, email, phone, membership_date, membership_status
-           FROM v_librarian_members ORDER BY full_name'
-    )->fetchAll();
+    // phone est chiffre au repos (P6) : on le dechiffre dans la requete, la
+    // cle etant liee en parametre (jamais ecrite dans la vue). cin, adresse
+    // et date de naissance ne sont PAS exposes par v_librarian_members.
+    $sql = 'SELECT member_id, full_name, email, '
+         . crypto_decrypt_sql('phone') . ' AS phone, '
+         . 'membership_date, membership_status
+           FROM v_librarian_members ORDER BY full_name';
+    $st = db()->prepare($sql);
+    $st->execute([':dk' => crypto_data_key()]);
+    return $st->fetchAll();
 }
 
 function member_set_status(int $memberId, string $status): bool

@@ -1,0 +1,39 @@
+P6 - Encryption at rest - test (Docker p4mysql, MySQL 8.0.46, AES-256-CBC)
+Date: 2026-12-20T17:42:59+00:00
+
+===== BEFORE (plaintext, sample) =====
+member 1 (cin / phone / address / dob):
+  BD730226
+  0693414184
+  72 Boulevard Al Massira, Salé
+  2003-04-01
+
+===== AFTER migration : stored value is ciphertext (unreadable) =====
+  members.cin        HEX = 5C1BB5CE2919BF37D83EE069FA97B3A576F40ADC76C7E0B6...
+  members.phone      HEX = F7187673AAC62926790134FEF3E55D462EF1B501353B20FB...
+  staff.salary       HEX = 7E716F347C67985C7DB2E782FFFD129B1BC9A7FB8CCFF752...
+  payments.card_number HEX= 82F734A56CC7A3EDA1EFCE5461F0E09C41DF102F8B1A8FD9...
+  members.cin_hash (keyed SHA-256) = b01df7e2f5b8b7a690caf631b558490f6928a20848fc02dade7f97ec4e8fa6d0
+
+===== Schema : types now VARBINARY =====
+  members.address = varbinary(1040)
+  members.cin = varbinary(48)
+  members.cin_hash = char(64)
+  members.date_of_birth = varbinary(32)
+  members.phone = varbinary(48)
+  payments.card_holder = varbinary(432)
+  payments.card_number = varbinary(48)
+  staff.phone = varbinary(48)
+  staff.salary = varbinary(32)
+
+===== DECRYPTED == ORIGINAL (all 8 columns, 35 values) =====
+  diff(before_plaintext , decrypt_with_key):
+  -> IDENTICAL : every decrypted value equals the original plaintext
+
+===== Keyed uniqueness of CIN preserved =====
+  members=20  distinct cin_hash=20
+
+===== Safety guards =====
+  - Run without keys        -> ERROR 1644 'P6: cles manquantes' (aborts, no data loss)
+  - Second run (idempotent) -> ERROR 1060 'Duplicate column name cin_hash' (no double-encryption)
+  - ck_pay_card kept, uniqueness moved from uq_members_cin to uq_members_cin_hash
