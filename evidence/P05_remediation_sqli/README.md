@@ -30,7 +30,8 @@ contre les deux pages. Résultat attendu : **13 PASS, 0 FAIL**.
 | `p5_sqli_tests.txt` | Sortie de `scripts/test_sqli.sh`. Bloc **AVANT** : la page vulnérable laisse fuir les emprunts (64) et amendes (17) de tous ; le moindre privilège bloque `users`/`staff` (1142). Bloc **APRÈS** : chaque injection renvoie **0 ligne** sur `search.php`, et la recherche normale fonctionne toujours. |
 | `01_avant_union_loans_fuite.png` | Rappel « avant » : `search_vuln.php` avec `… UNION … FROM loans -- -` → 64 emprunts (preuve de la faille). |
 | `02_apres_union_loans_0.png` | « après » : la **même** charge sur `search.php` → **0 résultat**. |
-| `03_apres_recherche_normale.png` | `search.php` : une recherche légitime (ex. « the » ou auteur « Camus ») renvoie bien des livres → la correction ne casse pas la fonctionnalité. |
+| `03_apres_recherche_normale.png` | `search.php` : une recherche légitime par titre (« the ») renvoie bien un livre → la correction ne casse pas la fonctionnalité. |
+| `04_apres_recherche_auteur.png` | `search.php` : recherche par auteur (« Camus ») → 2 livres. Montre aussi la liste fermée de champs (titre/auteur/catégorie). |
 
 **Pourquoi la requête préparée corrige la faille** : le code SQL part une première fois
 vers MySQL, qui le compile ; l'entrée de l'utilisateur part ensuite **séparément**, en
