@@ -54,6 +54,10 @@ function db_connect(string $account): PDO
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
         PDO::ATTR_EMULATE_PREPARES   => false,   // vraies requêtes préparées (anti-injection)
         PDO::MYSQL_ATTR_FOUND_ROWS   => true,    // rowCount() = lignes trouvées (UPDATE sans changement => 1, pas 0)
+        // P6 (Membre 5) : AES-256 pour AES_DECRYPT. Par défaut MySQL utilise
+        // aes-128-ecb, où AES_DECRYPT renverrait NULL en silence. On le fixe
+        // sur CHAQUE connexion applicative, pas seulement pendant la migration.
+        PDO::MYSQL_ATTR_INIT_COMMAND => "SET block_encryption_mode='aes-256-cbc'",
     ]);
 }
 
