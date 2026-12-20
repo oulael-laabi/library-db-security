@@ -1,0 +1,12 @@
++----------------+--------------------+---------------+--------------------+
+| TRIGGER_NAME   | EVENT_OBJECT_TABLE | ACTION_TIMING | EVENT_MANIPULATION |
++----------------+--------------------+---------------+--------------------+
+| p7_audit_guard | audit_log          | BEFORE        | INSERT             |
+| p7_fines_ad    | fines              | AFTER         | DELETE             |
+| p7_fines_ai    | fines              | AFTER         | INSERT             |
+| p7_fines_au    | fines              | AFTER         | UPDATE             |
+| p7_payments_ad | payments           | AFTER         | DELETE             |
+| p7_payments_ai | payments           | AFTER         | INSERT             |
+| p7_payments_au | payments           | AFTER         | UPDATE             |
+| p7_users_au    | users              | AFTER         | UPDATE             |
++----------------+--------------------+---------------+--------------------+

@@ -1,0 +1,26 @@
+
+=== Q1 ===
+actor_user_id | failed_attempts
+6 | 2
+
+=== Q2 ===
+event_time | ip_address | mysql_account
+2026-12-20 09:46:40.569728 | 127.0.0.1 | app_auth@localhost
+
+=== Q3 ===
+ip_address | event_time | failed_attempts
+127.0.0.1 | 2026-12-20 09:47:36.520064 | 3
+
+=== Q4 ===
+actor_user_id | event_time | ip_address | previous_failures
+6 | 2026-12-20 09:48:58.875142 | 127.0.0.1 | 2
+
+=== Q5 ===
+No matching events.
+
+=== Q6 ===
+mysql_account | event_type | success | total
+app_auth@localhost | LOGIN_FAIL | 0 | 2
+app_auth@localhost | LOGIN_FAIL_UNKNOWN_USER | 0 | 1
+app_auth@localhost | LOGIN_OK | 1 | 1
+app_auditor@localhost | LOGOUT | 1 | 1

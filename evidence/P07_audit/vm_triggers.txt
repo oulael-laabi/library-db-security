@@ -1,0 +1,23 @@
++----------+---------------+----------------+-----------------------+---------------+-------------+---------+------------+--------------------------------------------------------------------------+
+| audit_id | actor_user_id | mysql_account  | event_type            | resource_type | resource_id | success | ip_address | details                                                                  |
++----------+---------------+----------------+-----------------------+---------------+-------------+---------+------------+--------------------------------------------------------------------------+
+|        1 |             5 | root@localhost | RECORD_INSERT         | fines         |          18 |       1 | NULL       | status=unpaid, waived_by=none                                            |
+|        2 |             5 | root@localhost | FINE_WAIVE            | fines         |          18 |       1 | NULL       | status=unpaid->waived, waived_by=none->5, amount_changed=0               |
+|        3 |             5 | root@localhost | RECORD_UPDATE         | fines         |          18 |       1 | NULL       | status=waived->unpaid, waived_by=5->none, amount_changed=0               |
+|        4 |             5 | root@localhost | PAYMENT_INSERT        | payments      |          10 |       1 | NULL       | fine_id=18, received_by=5                                                |
+|        5 |             5 | root@localhost | RECORD_UPDATE         | payments      |          10 |       1 | NULL       | fine_id=18->18, amount_changed=1, method_changed=0, receiver_changed=0   |
+|        6 |             5 | root@localhost | RECORD_DELETE         | payments      |          10 |       1 | NULL       | fine_id=18                                                               |
+|        7 |             5 | root@localhost | RECORD_DELETE         | fines         |          18 |       1 | NULL       | previous_status=unpaid                                                   |
+|        8 |             1 | root@localhost | ACCOUNT_STATUS_CHANGE | users         |          22 |       1 | NULL       | active=1->0, role=member->member, locked_until=none->none                |
+|        9 |          NULL | root@localhost | ACCOUNT_STATUS_CHANGE | users         |          21 |       1 | NULL       | active=1->1, role=member->member, locked_until=none->2026-12-20 09:57:37 |
++----------+---------------+----------------+-----------------------+---------------+-------------+---------+------------+--------------------------------------------------------------------------+
++----------------+
+| trigger_checks |
++----------------+
+| PASS           |
++----------------+
++----------------+
+| rollback_check |
++----------------+
+| PASS           |
++----------------+
