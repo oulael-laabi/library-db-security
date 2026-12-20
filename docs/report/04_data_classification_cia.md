@@ -77,7 +77,7 @@ Columns not listed (primary keys, foreign keys, dates and statuses) take the cla
 | Requirement | How it is met |
 |---|---|
 | C1. No one can read a password, even an administrator. | Bcrypt hashing; no role is granted `SELECT` on `password_hash`; profile tables (`staff`, `members`) are separate from `users`, so reading a profile never exposes a hash. |
-| C2. Personal identifiers (`cin`, address, date of birth, phone, salary, card number) are unreadable if the database files or a backup are stolen. | Encryption at rest (P6); keys stored outside the database and outside Git (`keys/` is git-ignored). |
+| C2. Personal identifiers (`cin`, address, date of birth, phone, salary, card number, cardholder name) are unreadable if the database files or a backup are stolen. | Encryption at rest (P6); keys stored outside the database and outside Git (`keys/` is git-ignored). |
 | C3. Each role sees only the columns it needs. | Least-privilege views (`v_librarian_members`, `v_accountant_payments`, `v_admin_users`…) (P2). |
 | C4. A member sees only their own data. | The application filters on the session's `member_id`; the `app_member` account cannot read `members`, `staff`, `users` or `payments` at all, and cannot write to `loans` (P2/P3). |
 | C5. Data is protected in transit. | MySQL listens on 127.0.0.1 only; TLS is available and can be required (P6/P9). |
@@ -130,7 +130,7 @@ H = high, M = medium, L = low: the impact on the library if that property is los
 |---|---|
 | P2 – RBAC (Member 2) | No `SELECT` on `password_hash` for any role; Confidential columns exposed only through views; no `DELETE` on `fines` or `payments` for any role; the auditor is read-only; the accountant can update `fines.status` and insert into `payments`; librarians can insert members and manage reservations. |
 | P3 – Authentication (Member 3) | Only the authentication process reads `password_hash`, through `password_verify()`. |
-| P6 – Encryption (Member 5) | Encrypt `members.cin`, `members.address`, `members.date_of_birth`, `members.phone`, `staff.salary`, `staff.phone` and `payments.card_number`; add a hash column for `cin` so the `UNIQUE` constraint still works. |
+| P6 – Encryption (Member 5) | Encrypt `members.cin`, `members.address`, `members.date_of_birth`, `members.phone`, `staff.salary`, `staff.phone`, `payments.card_number` and `payments.card_holder`; add a hash column for `cin` so the `UNIQUE` constraint still works. |
 | P7 – Auditing (Member 6) | Audit at least every change to `fines` and `payments`, every read of decrypted Confidential data, and every account status change. |
 | P8 – Backup (Member 5) | Backups contain Critical and Confidential data: they must be encrypted or permission-restricted (`backups/` is git-ignored). |
 
