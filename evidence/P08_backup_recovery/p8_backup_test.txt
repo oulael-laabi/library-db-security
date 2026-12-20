@@ -1,0 +1,26 @@
+P8 - Backup / Restore / Verify - test cycle (Docker p4mysql, MySQL 8.0.46)
+Date: 2026-12-20T17:25:20+00:00
+
+===== 1) BACKUP =====
+Sauvegarde chiffree : /mnt/c/Users/asus/Desktop/IA-4A/S7/Data Security/Data Security Project/backups/library_db_20261220_172520.sql.enc (40K)
+Verif (doit etre illisible) : head -c 32 "/mnt/c/Users/asus/Desktop/IA-4A/S7/Data Security/Data Security Project/backups/library_db_20261220_172520.sql.enc" | xxd | head -1
+-- encrypted header (unreadable) --
+00000000: 5361 6c74 6564 5f5f 7c5b 2c4c 7440 aa79  Salted__|[,Lt@.y
+
+===== 2) RESTORE (dedicated DB) =====
+Restauration terminee dans la base : library_db_restore
+Verifier : DST_DB=library_db_restore bash scripts/verify_restore.sh
+
+===== 3) VERIFY (COUNT + CHECKSUM) =====
+TABLE             src_rows  dst_rows    src_cksum    dst_cksum  ETAT
+books                   30        30     76588062     76588062  OK
+copies                  57        57   1555716421   1555716421  OK
+fines                   17        17   4004760996   4004760996  OK
+loans                   64        64   2081474760   2081474760  OK
+members                 20        20   2891982023   2891982023  OK
+payments                 9         9   4163583193   4163583193  OK
+reservations             7         7   1796596320   1796596320  OK
+staff                    6         6   1833507263   1833507263  OK
+users                   22        22   3985791729   3985791729  OK
+----
+RESULT: OK - la base restauree est identique a la source.
